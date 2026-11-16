@@ -106,3 +106,16 @@ async def test_metrics_endpoint_exposes_prometheus_text(gw_client):
     await client.post("/v1/chat/completions", json=chat_body(), headers=AUTH)
     text = (await client.get("/metrics")).text
     assert "gateway_requests_total" in text and "gateway_provider_requests_total" in text
+
+
+async def test_playground_page_is_served(gw_client):
+    """The browser playground is a static page, unauthenticated like /docs."""
+    client, _ = gw_client
+    resp = await client.get("/playground")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/html")
+    # It must call the gateway from the same origin: relative URLs, no hard-coded host.
+    assert "/v1/chat/completions" in resp.text and "/v1/models" in resp.text
+    assert "http://localhost:8000" not in resp.text
+    # Kept out of the OpenAPI document, so it does not clutter the API reference.
+    assert "/playground" not in (await client.get("/openapi.json")).json()["paths"]

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Gateway playground</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f6f7f9; --border: #d9dde3; --text: #15181d;
+    --muted: #666f7a; --accent: #2f6feb; --accent-text: #ffffff;
+    --user: #e8eefc; --assistant: #f2f3f5; --error-bg: #fdeaea; --error: #b4232c;
+    --chip: #e9ecf1; --chip-hit: #d6f0dd; --chip-hit-text: #1a6b36;
+    --chip-warn: #fdeccb; --chip-warn-text: #8a5a08;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --panel: #1b1f26; --border: #2c323b; --text: #e6e9ee;
+      --muted: #949ead; --accent: #4b83f0; --accent-text: #ffffff;
+      --user: #1e2a44; --assistant: #1f242c; --error-bg: #3a1d1f; --error: #ff8d93;
+      --chip: #262c35; --chip-hit: #1c3a28; --chip-hit-text: #76d49b;
+      --chip-warn: #3a2f17; --chip-warn-text: #e5b65a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-direction: column; height: 100vh;
+  }
+  header {
+    border-bottom: 1px solid var(--border); background: var(--panel);
+    padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 650; letter-spacing: -0.01em; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  select, input[type=text], input[type=password], textarea {
+    font: inherit; padding: 5px 8px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--bg); color: var(--text);
+  }
+  input[type=password] { width: 170px; font-size: 13px; }
+  select { font-size: 13px; }
+  button {
+    font: inherit; font-weight: 550; padding: 7px 15px; border: 0; border-radius: 6px;
+    background: var(--accent); color: var(--accent-text); cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 450; }
+
+  #log { flex: 1; overflow-y: auto; padding: 18px 16px; }
+  .turn { max-width: 820px; margin: 0 auto 16px; }
+  .bubble { padding: 10px 14px; border-radius: 10px; white-space: pre-wrap; word-wrap: break-word; }
+  .user .bubble { background: var(--user); }
+  .assistant .bubble { background: var(--assistant); }
+  .role { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+  .meta { margin-top: 7px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font: 11px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
+    background: var(--chip); color: var(--muted);
+    padding: 2px 7px; border-radius: 5px; white-space: nowrap;
+  }
+  .chip.hit { background: var(--chip-hit); color: var(--chip-hit-text); font-weight: 600; }
+  .chip.warn { background: var(--chip-warn); color: var(--chip-warn-text); font-weight: 600; }
+  .err { background: var(--error-bg); color: var(--error); padding: 10px 14px; border-radius: 10px; }
+  .err pre { margin: 8px 0 0; font-size: 12px; white-space: pre-wrap; opacity: 0.85; }
+  .hint { max-width: 820px; margin: 0 auto; color: var(--muted); font-size: 13px; }
+  .hint code { background: var(--chip); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .cursor::after { content: "▍"; opacity: 0.6; }
+
+  footer { border-top: 1px solid var(--border); background: var(--panel); padding: 12px 16px; }
+  .composer { max-width: 820px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
+  textarea { flex: 1; resize: none; min-height: 42px; max-height: 190px; font-size: 15px; }
+  .toggles { max-width: 820px; margin: 8px auto 0; display: flex; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>LLM Gateway <span>playground</span></h1>
+  <label>model
+    <select id="model"><option>loading…</option></select>
+  </label>
+  <label>key
+    <input type="password" id="key" placeholder="sk-gw-…" autocomplete="off">
+  </label>
+  <button class="ghost" id="reload" title="Reload the model list">↻</button>
+  <button class="ghost" id="clear">Clear chat</button>
+</header>
+
+<div id="log">
+  <div class="hint" id="hint">
+    Send the same message twice and watch the second one come back
+    <code>cache: exact</code> with <code>attempts: 0</code>. Try a paraphrase for
+    <code>cache: semantic</code>. Pick <code>fast</code> to go to Groq, <code>local</code> for Ollama.
+  </div>
+</div>
+
+<footer>
+  <div class="composer">
+    <textarea id="input" rows="1" placeholder="Message…  (Enter to send, Shift+Enter for newline)"></textarea>
+    <button id="send">Send</button>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="stream" checked> stream</label>
+    <label><input type="checkbox" id="bypass"> bypass cache</label>
+    <label><input type="checkbox" id="multiturn" checked> send conversation history</label>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const log = $("log");
+let messages = [];       // the conversation sent upstream
+let busy = false;
+
+// ---- key, remembered per browser ------------------------------------------
+$("key").value = localStorage.getItem("gw_key") || "sk-gw-dev-local";
+$("key").addEventListener("change", () => {
+  localStorage.setItem("gw_key", $("key").value.trim());
+  loadModels();
+});
+const authHeader = () => ({ "Authorization": "Bearer " + $("key").value.trim() });
+
+// ---- model list ------------------------------------------------------------
+async function loadModels() {
+  const sel = $("model");
+  try {
+    const r = await fetch("/v1/models", { headers: authHeader() });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const data = (await r.json()).data || [];
+    const previous = sel.value;
+    sel.innerHTML = "";
+    for (const m of data) {
+      const o = document.createElement("option");
+      o.value = o.textContent = m.id;
+      sel.appendChild(o);
+    }
+    if (data.some(m => m.id === previous)) sel.value = previous;
+    else if (data.some(m => m.id === "mock")) sel.value = "mock";
+  } catch (e) {
+    sel.innerHTML = '<option value="">— check your key —</option>';
+  }
+}
+loadModels();
+$("reload").onclick = loadModels;
+
+// ---- rendering -------------------------------------------------------------
+function addTurn(role, text) {
+  $("hint")?.remove();
+  const wrap = document.createElement("div");
+  wrap.className = "turn " + role;
+  wrap.innerHTML = `<div class="role">${role}</div><div class="bubble"></div>`;
+  wrap.querySelector(".bubble").textContent = text;
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+  return wrap;
+}
+
+function chips(turn, headers, extra = {}) {
+  const cache = headers.get("x-gateway-cache");
+  const items = [];
+  if (cache) items.push([`cache: ${cache}`, cache === "exact" || cache === "semantic" ? "hit" : ""]);
+  const sim = headers.get("x-gateway-similarity");
+  if (sim) items.push([`similarity: ${sim}`, "hit"]);
+  const prov = headers.get("x-gateway-provider");
+  if (prov) items.push([`${prov}/${headers.get("x-gateway-model") || "?"}`, ""]);
+  const att = headers.get("x-gateway-attempts");
+  if (att !== null) items.push([`attempts: ${att}`, Number(att) > 1 ? "warn" : ""]);
+  for (const [k, v] of Object.entries(extra)) items.push([`${k}: ${v}`, ""]);
+  const rem = headers.get("x-ratelimit-remaining-requests");
+  if (rem) items.push([`rate left: ${rem}`, ""]);
+
+  const bar = document.createElement("div");
+  bar.className = "meta";
+  for (const [text, cls] of items) {
+    const c = document.createElement("span");
+    c.className = "chip " + cls;
+    c.textContent = text;
+    bar.appendChild(c);
+  }
+  turn.appendChild(bar);
+  log.scrollTop = log.scrollHeight;
+}
+
+function showError(status, body) {
+  $("hint")?.remove();
+  const e = body && body.error ? body.error : {};
+  const wrap = document.createElement("div");
+  wrap.className = "turn";
+  const box = document.createElement("div");
+  box.className = "err";
+  box.textContent = `HTTP ${status} — ${e.message || "request failed"}` + (e.code ? ` (${e.code})` : "");
+  // The gateway lists every provider it tried; that is the interesting part.
+  if (Array.isArray(e.attempts) && e.attempts.length) {
+    const pre = document.createElement("pre");
+    pre.textContent = e.attempts
+      .map(a => `${a.provider}/${a.model}  ${a.outcome}` +
+                (a.status ? ` ${a.status}` : "") +
+                (a.error ? ` — ${a.error}` : ""))
+      .join("\n");
+    box.appendChild(pre);
+  }
+  wrap.appendChild(box);
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ---- sending ---------------------------------------------------------------
+async function send() {
+  const text = $("input").value.trim();
+  const model = $("model").value;
+  if (!text || busy || !model) return;
+
+  busy = true; $("send").disabled = true;
+  $("input").value = "";
+  addTurn("user", text);
+
+  const history = $("multiturn").checked ? messages : [];
+  const outgoing = [...history, { role: "user", content: text }];
+  const streaming = $("stream").checked;
+
+  const headers = { "Content-Type": "application/json", ...authHeader() };
+  if ($("bypass").checked) headers["x-gateway-cache"] = "bypass";
+
+  const body = { model, messages: outgoing, stream: streaming };
+  if (streaming) body.stream_options = { include_usage: true };
+
+  const started = performance.now();
+  let turn = null, reply = "";
+
+  try {
+    const r = await fetch("/v1/chat/completions", {
+      method: "POST", headers, body: JSON.stringify(body),
+    });
+
+    if (!r.ok) {
+      let parsed = null;
+      try { parsed = await r.json(); } catch {}
+      showError(r.status, parsed);
+      return;
+    }
+
+    if (!streaming) {
+      const data = await r.json();
+      reply = data.choices?.[0]?.message?.content ?? "";
+      turn = addTurn("assistant", reply);
+      const u = data.usage || {};
+      chips(turn, r.headers, {
+        tokens: `${u.prompt_tokens ?? "?"}→${u.completion_tokens ?? "?"}`,
+        took: Math.round(performance.now() - started) + "ms",
+      });
+    } else {
+      turn = addTurn("assistant", "");
+      const bubble = turn.querySelector(".bubble");
+      bubble.classList.add("cursor");
+      const reader = r.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "", usage = null, ttfb = null;
+
+      // SSE frames are separated by a blank line and can split across reads.
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split("\n\n");
+        buffer = frames.pop();
+        for (const frame of frames) {
+          const line = frame.split("\n").find(l => l.startsWith("data:"));
+          if (!line) continue;
+          const payload = line.slice(5).trim();
+          if (payload === "[DONE]") continue;
+          let obj; try { obj = JSON.parse(payload); } catch { continue; }
+          if (obj.error) { showError(r.status, obj); continue; }
+          if (obj.usage) usage = obj.usage;
+          const delta = obj.choices?.[0]?.delta;
+          if (delta?.content) {
+            if (ttfb === null) ttfb = Math.round(performance.now() - started);
+            reply += delta.content;
+            bubble.textContent = reply;
+            log.scrollTop = log.scrollHeight;
+          }
+        }
+      }
+      bubble.classList.remove("cursor");
+      const extra = { took: Math.round(performance.now() - started) + "ms" };
+      if (ttfb !== null) extra.ttfb = ttfb + "ms";
+      if (usage) extra.tokens = `${usage.prompt_tokens}→${usage.completion_tokens}`;
+      chips(turn, r.headers, extra);
+    }
+
+    if (reply) {
+      messages = [...outgoing, { role: "assistant", content: reply }];
+    }
+  } catch (err) {
+    showError(0, { error: { message: String(err) + " — is the gateway still running?" } });
+  } finally {
+    busy = false; $("send").disabled = false; $("input").focus();
+  }
+}
+
+$("send").onclick = send;
+$("input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+$("input").addEventListener("input", e => {
+  e.target.style.height = "auto";
+  e.target.style.height = Math.min(e.target.scrollHeight, 190) + "px";
+});
+$("clear").onclick = () => {
+  messages = [];
+  log.innerHTML = "";
+  $("input").focus();
+};
+$("input").focus();
+</script>
+</body>
+</html>

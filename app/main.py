@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
-from .api import admin, ops, v1
+from .api import admin, ops, playground, v1
 from .config import GatewayConfig, load_config
 from .errors import GatewayError, error_body
 from .gateway import Gateway
@@ -73,4 +73,5 @@ def create_app(settings: Settings | None = None, config: GatewayConfig | None = 
     app.include_router(ops.router)
     app.include_router(v1.router)
     app.include_router(admin.router)
+    app.include_router(playground.router)
     return app

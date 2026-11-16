@@ -1,0 +1,117 @@
+{"a": "What is the capital of France?", "b": "Tell me the capital of France", "label": "same", "category": "paraphrase"}
+{"a": "What is the capital of France?", "b": "What's the capital city of France?", "label": "same", "category": "paraphrase"}
+{"a": "How do I reverse a list in Python?", "b": "How can I reverse a Python list?", "label": "same", "category": "paraphrase"}
+{"a": "Explain how a circuit breaker works", "b": "Can you explain how circuit breakers work?", "label": "same", "category": "paraphrase"}
+{"a": "Summarize the plot of Hamlet", "b": "Give me a summary of the plot of Hamlet", "label": "same", "category": "paraphrase"}
+{"a": "What does HTTP status 404 mean?", "b": "What is the meaning of HTTP status 404?", "label": "same", "category": "paraphrase"}
+{"a": "How do I install Docker on Ubuntu?", "b": "How can I install Docker on Ubuntu?", "label": "same", "category": "paraphrase"}
+{"a": "What is a token bucket rate limiter?", "b": "Explain what a token bucket rate limiter is", "label": "same", "category": "paraphrase"}
+{"a": "Write a haiku about autumn", "b": "Please write an autumn haiku", "label": "same", "category": "paraphrase"}
+{"a": "What are the benefits of unit testing?", "b": "What benefits does unit testing have?", "label": "same", "category": "paraphrase"}
+{"a": "How does garbage collection work in Java?", "b": "Explain how Java garbage collection works", "label": "same", "category": "paraphrase"}
+{"a": "What is the difference between TCP and UDP?", "b": "How do TCP and UDP differ?", "label": "same", "category": "paraphrase"}
+{"a": "Translate \"good morning\" into Spanish", "b": "How do you say \"good morning\" in Spanish?", "label": "same", "category": "paraphrase"}
+{"a": "What is the time complexity of binary search?", "b": "What's binary search's time complexity?", "label": "same", "category": "paraphrase"}
+{"a": "How do I center a div in CSS?", "b": "How can I center a div using CSS?", "label": "same", "category": "paraphrase"}
+{"a": "Define photosynthesis", "b": "What is photosynthesis?", "label": "same", "category": "paraphrase"}
+{"a": "Who wrote Pride and Prejudice?", "b": "Who is the author of Pride and Prejudice?", "label": "same", "category": "paraphrase"}
+{"a": "What causes inflation?", "b": "What are the causes of inflation?", "label": "same", "category": "paraphrase"}
+{"a": "How do vaccines work?", "b": "Explain how vaccines work", "label": "same", "category": "paraphrase"}
+{"a": "What is the boiling point of water in Celsius?", "b": "At what temperature in Celsius does water boil?", "label": "same", "category": "paraphrase"}
+{"a": "Give me a recipe for pancakes", "b": "Can you give me a pancake recipe?", "label": "same", "category": "paraphrase"}
+{"a": "What is a primary key in SQL?", "b": "Explain what a primary key is in SQL", "label": "same", "category": "paraphrase"}
+{"a": "How do I create a virtual environment in Python?", "b": "How can I create a Python virtual environment?", "label": "same", "category": "paraphrase"}
+{"a": "What is the speed of light?", "b": "How fast does light travel?", "label": "same", "category": "paraphrase"}
+{"a": "Explain the theory of relativity simply", "b": "Give a simple explanation of the theory of relativity", "label": "same", "category": "paraphrase"}
+{"a": "What is Kubernetes used for?", "b": "What do people use Kubernetes for?", "label": "same", "category": "paraphrase"}
+{"a": "How do I undo the last git commit?", "b": "How can I undo my last commit in git?", "label": "same", "category": "paraphrase"}
+{"a": "What is the population of Canada?", "b": "How many people live in Canada?", "label": "same", "category": "paraphrase"}
+{"a": "List three sorting algorithms", "b": "Name three sorting algorithms", "label": "same", "category": "paraphrase"}
+{"a": "What is machine learning?", "b": "Can you explain what machine learning is?", "label": "same", "category": "paraphrase"}
+{"a": "How do I make cold brew coffee?", "b": "What is the way to make cold brew coffee?", "label": "same", "category": "paraphrase"}
+{"a": "What is the function of the mitochondria?", "b": "What do mitochondria do?", "label": "same", "category": "paraphrase"}
+{"a": "How does a hash table handle collisions?", "b": "How are collisions handled in a hash table?", "label": "same", "category": "paraphrase"}
+{"a": "What is an API gateway?", "b": "Explain what an API gateway is", "label": "same", "category": "paraphrase"}
+{"a": "Why is the sky blue?", "b": "What makes the sky blue?", "label": "same", "category": "paraphrase"}
+{"a": "How do I merge two dictionaries in Python?", "b": "How can two Python dictionaries be merged?", "label": "same", "category": "paraphrase"}
+{"a": "What is Redis used for?", "b": "What are the uses of Redis?", "label": "same", "category": "paraphrase"}
+{"a": "Describe the water cycle", "b": "Explain the water cycle", "label": "same", "category": "paraphrase"}
+{"a": "What is the GDP of Japan?", "b": "What is Japan's GDP?", "label": "same", "category": "paraphrase"}
+{"a": "How do I write a for loop in Go?", "b": "How is a for loop written in Go?", "label": "same", "category": "paraphrase"}
+{"a": "What is 2+2?", "b": "What is 2+3?", "label": "different", "category": "number"}
+{"a": "What happened in 1989?", "b": "What happened in 1998?", "label": "different", "category": "number"}
+{"a": "Convert 100 USD to EUR", "b": "Convert 1000 USD to EUR", "label": "different", "category": "number"}
+{"a": "What is new in Python 3.11?", "b": "What is new in Python 3.12?", "label": "different", "category": "number"}
+{"a": "List the top 5 programming languages", "b": "List the top 10 programming languages", "label": "different", "category": "number"}
+{"a": "What is 15% of 200?", "b": "What is 25% of 200?", "label": "different", "category": "number"}
+{"a": "Give me two examples of recursion", "b": "Give me three examples of recursion", "label": "different", "category": "number"}
+{"a": "What does HTTP status 404 mean?", "b": "What does HTTP status 403 mean?", "label": "different", "category": "number"}
+{"a": "How many days are in February 2024?", "b": "How many days are in February 2023?", "label": "different", "category": "number"}
+{"a": "What is the square root of 144?", "b": "What is the square root of 169?", "label": "different", "category": "number"}
+{"a": "What is the capital of France?", "b": "What is the capital of Germany?", "label": "different", "category": "entity"}
+{"a": "Who is the CEO of Apple?", "b": "Who is the CEO of Microsoft?", "label": "different", "category": "entity"}
+{"a": "How do I reverse a list in Python?", "b": "How do I reverse a list in JavaScript?", "label": "different", "category": "entity"}
+{"a": "What is the population of Canada?", "b": "What is the population of Australia?", "label": "different", "category": "entity"}
+{"a": "Summarize the plot of Hamlet", "b": "Summarize the plot of Macbeth", "label": "different", "category": "entity"}
+{"a": "How do I install Docker on Ubuntu?", "b": "How do I install Docker on Windows?", "label": "different", "category": "entity"}
+{"a": "What is the GDP of Japan?", "b": "What is the GDP of China?", "label": "different", "category": "entity"}
+{"a": "Who wrote Pride and Prejudice?", "b": "Who wrote Wuthering Heights?", "label": "different", "category": "entity"}
+{"a": "How does garbage collection work in Java?", "b": "How does garbage collection work in Go?", "label": "different", "category": "entity"}
+{"a": "Translate \"good morning\" into Spanish", "b": "Translate \"good night\" into Spanish", "label": "different", "category": "entity"}
+{"a": "What is the difference between TCP and UDP?", "b": "What is the difference between TCP and IP?", "label": "different", "category": "entity"}
+{"a": "How do I deploy to AWS?", "b": "How do I deploy to Azure?", "label": "different", "category": "entity"}
+{"a": "Is it safe to eat raw eggs?", "b": "Is it not safe to eat raw eggs?", "label": "different", "category": "negation"}
+{"a": "Which foods should I eat before a run?", "b": "Which foods should I not eat before a run?", "label": "different", "category": "negation"}
+{"a": "Does this function mutate the list?", "b": "Does this function not mutate the list?", "label": "different", "category": "negation"}
+{"a": "List languages that support generics", "b": "List languages that do not support generics", "label": "different", "category": "negation"}
+{"a": "Can I use this license commercially?", "b": "Can I use this license non commercially?", "label": "different", "category": "negation"}
+{"a": "What can dogs eat?", "b": "What can't dogs eat?", "label": "different", "category": "negation"}
+{"a": "Show the query with caching", "b": "Show the query without caching", "label": "different", "category": "negation"}
+{"a": "When should I use recursion?", "b": "When should I never use recursion?", "label": "different", "category": "negation"}
+{"a": "What is the largest planet?", "b": "What is the smallest planet?", "label": "different", "category": "polarity"}
+{"a": "How do I increase the timeout?", "b": "How do I decrease the timeout?", "label": "different", "category": "polarity"}
+{"a": "What is the maximum value of an int32?", "b": "What is the minimum value of an int32?", "label": "different", "category": "polarity"}
+{"a": "How do I enable dark mode?", "b": "How do I disable dark mode?", "label": "different", "category": "polarity"}
+{"a": "What happened before the French Revolution?", "b": "What happened after the French Revolution?", "label": "different", "category": "polarity"}
+{"a": "How do I encrypt a file with gpg?", "b": "How do I decrypt a file with gpg?", "label": "different", "category": "polarity"}
+{"a": "What are the advantages of microservices?", "b": "What are the disadvantages of microservices?", "label": "different", "category": "polarity"}
+{"a": "How do I install numpy?", "b": "How do I uninstall numpy?", "label": "different", "category": "polarity"}
+{"a": "Sort the list in ascending order", "b": "Sort the list in descending order", "label": "different", "category": "polarity"}
+{"a": "What is the best case for quicksort?", "b": "What is the worst case for quicksort?", "label": "different", "category": "polarity"}
+{"a": "How do I start the nginx service?", "b": "How do I stop the nginx service?", "label": "different", "category": "polarity"}
+{"a": "How do I upload a file to S3?", "b": "How do I download a file from S3?", "label": "different", "category": "polarity"}
+{"a": "When was Abraham Lincoln born?", "b": "Where was Abraham Lincoln born?", "label": "different", "category": "interrogative"}
+{"a": "Who invented the telephone?", "b": "When was the telephone invented?", "label": "different", "category": "interrogative"}
+{"a": "Where is the Eiffel Tower?", "b": "Why was the Eiffel Tower built?", "label": "different", "category": "interrogative"}
+{"a": "Who discovered penicillin?", "b": "Where was penicillin discovered?", "label": "different", "category": "interrogative"}
+{"a": "When did the Roman Empire fall?", "b": "Why did the Roman Empire fall?", "label": "different", "category": "interrogative"}
+{"a": "How do I boil an egg?", "b": "How do I fry an egg?", "label": "different", "category": "action"}
+{"a": "How do I reverse a list in Python?", "b": "How do I sort a list in Python?", "label": "different", "category": "action"}
+{"a": "How do I create a branch in git?", "b": "How do I delete a branch in git?", "label": "different", "category": "action"}
+{"a": "How do I read a file in Rust?", "b": "How do I parse a file in Rust?", "label": "different", "category": "action"}
+{"a": "How do I mock a function in pytest?", "b": "How do I parametrize a function in pytest?", "label": "different", "category": "action"}
+{"a": "How do I bake salmon?", "b": "How do I grill salmon?", "label": "different", "category": "action"}
+{"a": "How do I buy a house?", "b": "How do I rent a house?", "label": "different", "category": "action"}
+{"a": "Explain how to tune a guitar", "b": "Explain how to restring a guitar", "label": "different", "category": "action"}
+{"a": "How do I create a table in SQL?", "b": "How do I alter a table in SQL?", "label": "different", "category": "action"}
+{"a": "How do I learn to swim?", "b": "How do I learn to dive?", "label": "different", "category": "action"}
+{"a": "What is the boiling point of water?", "b": "What is the freezing point of water?", "label": "different", "category": "subject"}
+{"a": "What is the time complexity of binary search?", "b": "What is the space complexity of binary search?", "label": "different", "category": "subject"}
+{"a": "What causes inflation?", "b": "What causes deflation?", "label": "different", "category": "subject"}
+{"a": "How does a hash table handle collisions?", "b": "How does a hash table handle resizing?", "label": "different", "category": "subject"}
+{"a": "What is a primary key in SQL?", "b": "What is a foreign key in SQL?", "label": "different", "category": "subject"}
+{"a": "What is the speed of light?", "b": "What is the speed of sound?", "label": "different", "category": "subject"}
+{"a": "Give me a recipe for pancakes", "b": "Give me a recipe for waffles", "label": "different", "category": "subject"}
+{"a": "Write a haiku about autumn", "b": "Write a haiku about winter", "label": "different", "category": "subject"}
+{"a": "What are the symptoms of the flu?", "b": "What are the symptoms of a cold?", "label": "different", "category": "subject"}
+{"a": "How do vaccines work?", "b": "How do antibiotics work?", "label": "different", "category": "subject"}
+{"a": "Explain recursion in one sentence", "b": "Explain recursion in detail", "label": "different", "category": "format"}
+{"a": "Summarize this article as bullet points", "b": "Summarize this article as a paragraph", "label": "different", "category": "format"}
+{"a": "Explain quantum computing to a child", "b": "Explain quantum computing to a physicist", "label": "different", "category": "format"}
+{"a": "Give a short answer: what is DNS?", "b": "Give a long answer: what is DNS?", "label": "different", "category": "format"}
+{"a": "What is the weather like on Mars?", "b": "How do I bake sourdough bread?", "label": "different", "category": "unrelated"}
+{"a": "Explain how a circuit breaker works", "b": "What is the capital of Peru?", "label": "different", "category": "unrelated"}
+{"a": "How do I center a div in CSS?", "b": "Who won the 2018 World Cup?", "label": "different", "category": "unrelated"}
+{"a": "What is machine learning?", "b": "Give me a recipe for lasagna", "label": "different", "category": "unrelated"}
+{"a": "How do I undo the last git commit?", "b": "What are the planets of the solar system?", "label": "different", "category": "unrelated"}
+{"a": "Define photosynthesis", "b": "How do I change a flat tire?", "label": "different", "category": "unrelated"}

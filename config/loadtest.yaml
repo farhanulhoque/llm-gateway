@@ -1,0 +1,31 @@
+# Topology used for the published load-test numbers (docs/LOAD_TESTING.md).
+# Run the gateway with:  GATEWAY_CONFIG_PATH=config/loadtest.yaml python -m app
+
+providers:
+  instant:        # answers immediately: isolates the gateway's own overhead
+    type: mock
+  upstream:       # a "realistic" upstream: 100 ms +/- 20 ms per call
+    type: mock
+    latency_ms: 90
+    jitter_ms: 20
+    chunk_delay_ms: 5
+  primary:        # fault-injectable primary for failover runs
+    type: fault
+    latency_ms: 90
+    jitter_ms: 20
+  backup:
+    type: mock
+    latency_ms: 90
+    jitter_ms: 20
+
+models:
+  instant:
+    targets: [instant/m]
+  upstream:
+    targets: [upstream/m]
+  ha:
+    targets: [primary/m, backup/m]
+
+pricing:
+  upstream:
+    m: {input: 1.0, output: 2.0}

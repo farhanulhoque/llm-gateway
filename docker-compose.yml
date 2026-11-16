@@ -1,0 +1,89 @@
+# Full local stack:  docker compose up --build
+#
+#   gateway     http://localhost:8000   (API docs at /docs)
+#   grafana     http://localhost:3000   (dashboard "LLM Gateway", no login needed)
+#   prometheus  http://localhost:9090
+#   jaeger      http://localhost:16686  (traces)
+#
+# Ollama is expected on the HOST machine (it needs your GPU), reached through
+# host.docker.internal. Cloud provider keys are read from your shell or .env.
+
+services:
+  gateway:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GATEWAY_LOG_JSON: "true"
+      GATEWAY_ADMIN_KEY: ${GATEWAY_ADMIN_KEY:-admin-dev-local}
+      GATEWAY_BOOTSTRAP_KEY: ${GATEWAY_BOOTSTRAP_KEY:-sk-gw-dev-local}
+      GATEWAY_DATABASE_URL: sqlite+aiosqlite:////data/gateway.db
+      GATEWAY_REDIS_URL: redis://redis:6379/0
+      GATEWAY_CACHE_ENABLED: ${GATEWAY_CACHE_ENABLED:-true}
+      GATEWAY_SEMANTIC_CACHE_ENABLED: ${GATEWAY_SEMANTIC_CACHE_ENABLED:-true}
+      GATEWAY_SEMANTIC_EMBEDDER: ${GATEWAY_SEMANTIC_EMBEDDER:-hash}
+      GATEWAY_SEMANTIC_EMBEDDING_MODEL: ${GATEWAY_SEMANTIC_EMBEDDING_MODEL:-embed}
+      GATEWAY_SEMANTIC_THRESHOLD: ${GATEWAY_SEMANTIC_THRESHOLD:-0.80}
+      GATEWAY_SEMANTIC_JUDGE_MODEL: ${GATEWAY_SEMANTIC_JUDGE_MODEL:-}
+      GATEWAY_OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # makes the name resolve on Linux too
+    volumes:
+      - gateway-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"        # local demo convenience only
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/gateway.json
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:16686:16686"
+    restart: unless-stopped
+
+volumes:
+  gateway-data:
+  redis-data:

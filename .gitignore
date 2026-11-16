@@ -1,0 +1,18 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Secrets: ignore .env and every variant (.env.local, .env.*-backup),
+# but keep the committed template.
+.env
+.env.*
+!.env.example
+
+# Local backups made while configuring
+*.bak
+*.orig
+*.db
+*.db-wal
+*.db-shm
+loadtest-*.json

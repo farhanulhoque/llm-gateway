@@ -140,6 +140,40 @@ async def usage(team: str | None = None, days: int | None = None, gw: Gateway = 
     }
 
 
+# ---------------------------------------------------------------- routes
+@router.get("/routes")
+async def routes(gw: Gateway = Depends(get_gateway)) -> dict[str, Any]:
+    """Every public model name with its targets in the order failover walks them.
+
+    Enabled targets come first, ordered by the route's strategy exactly as a
+    request would see them; disabled targets follow in config order.
+    """
+    data = []
+    for name, route in gw.config.models.items():
+        try:
+            ordered = gw.router.resolve(name, kind=route.kind).targets
+        except GatewayError:            # no enabled provider behind this route
+            ordered = []
+        seen = {(t.provider, t.model) for t in ordered}
+        disabled = [t for t in route.targets if (t.provider, t.model) not in seen]
+        targets = []
+        for t in [*ordered, *disabled]:
+            price = gw.pricing.price(t.provider, t.model)
+            entry: dict[str, Any] = {
+                "provider": t.provider, "model": t.model,
+                "enabled": gw.registry.get(t.provider) is not None,
+                "price_per_million": {"input": price.input, "output": price.output},
+            }
+            if entry["enabled"]:
+                entry["circuit"] = gw.executor.breaker(t.provider).state.value
+            targets.append(entry)
+        data.append({
+            "name": name, "kind": route.kind, "strategy": route.strategy,
+            "available": bool(ordered), "targets": targets,
+        })
+    return {"data": data}
+
+
 # ---------------------------------------------------------------- providers
 @router.get("/providers")
 async def providers(gw: Gateway = Depends(get_gateway)) -> dict[str, Any]:

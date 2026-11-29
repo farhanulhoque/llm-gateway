@@ -43,6 +43,10 @@ python -m app
 ```
 
 The gateway is now on http://localhost:8000 (interactive API docs at `/docs`).
+Open **http://127.0.0.1:8000/** for the browser console: a chat playground that shows
+each reply's provider, cache hits and failover attempts, plus usage, provider health
+with click-to-break fault injection, and team/key management (the admin pages ask for
+`GATEWAY_ADMIN_KEY`).
 In a second terminal, take the tour:
 
 ```bash
@@ -94,7 +98,8 @@ app/
   settings.py          environment-driven settings        config.py   gateway.yaml loader
   schemas.py           OpenAI wire shapes                 errors.py   OpenAI-style errors
   auth.py              API-key authentication             cost.py     pricing, token estimates
-  api/                 HTTP routes: v1 (public), admin, ops (health, metrics)
+  api/                 HTTP routes: v1 (public), admin, ops (health, metrics), playground (console)
+  static/              the browser console: index.html, app.css, app.js (no build step)
   core/                router.py, failover.py, breaker.py
   providers/           base.py + openai_compat, anthropic, ollama, mock (incl. fault injection)
   limits/              ratelimit.py (token bucket + Lua), budget.py
@@ -105,7 +110,7 @@ config/gateway.yaml    providers, routes, pricing
 scripts/               demo.py, loadtest.py, eval_semantic_cache.py
 eval/                  labelled query pairs for the semantic-cache evaluation
 observability/         Prometheus config, Grafana provisioning and dashboard
-tests/                 120 tests
+tests/                 123 tests
 ```
 
 ## What has and has not been verified

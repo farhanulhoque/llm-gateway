@@ -74,4 +74,5 @@ def create_app(settings: Settings | None = None, config: GatewayConfig | None = 
     app.include_router(v1.router)
     app.include_router(admin.router)
     app.include_router(playground.router)
+    app.mount("/static", playground.StaticAssets(directory=playground.STATIC_DIR), name="static")
     return app

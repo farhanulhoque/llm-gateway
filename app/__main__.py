@@ -6,6 +6,10 @@ from .settings import get_settings
 
 def main() -> None:
     settings = get_settings()
+    # 127.0.0.1 rather than "localhost": on Windows "localhost" tries IPv6 (::1)
+    # first, which costs ~200ms per new connection when we are bound to IPv4.
+    shown = "127.0.0.1" if settings.host in ("0.0.0.0", "127.0.0.1", "") else settings.host
+    print(f"Console: http://{shown}:{settings.port}/", flush=True)
     uvicorn.run(
         "app.main:create_app",
         factory=True,

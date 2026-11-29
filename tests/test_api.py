@@ -108,14 +108,31 @@ async def test_metrics_endpoint_exposes_prometheus_text(gw_client):
     assert "gateway_requests_total" in text and "gateway_provider_requests_total" in text
 
 
-async def test_playground_page_is_served(gw_client):
-    """The browser playground is a static page, unauthenticated like /docs."""
+async def test_console_is_served_same_origin(gw_client):
+    """The browser console is static and unauthenticated, like /docs."""
     client, _ = gw_client
-    resp = await client.get("/playground")
-    assert resp.status_code == 200
-    assert resp.headers["content-type"].startswith("text/html")
-    # It must call the gateway from the same origin: relative URLs, no hard-coded host.
-    assert "/v1/chat/completions" in resp.text and "/v1/models" in resp.text
-    assert "http://localhost:8000" not in resp.text
-    # Kept out of the OpenAPI document, so it does not clutter the API reference.
-    assert "/playground" not in (await client.get("/openapi.json")).json()["paths"]
+    root = await client.get("/")
+    assert root.status_code == 307 and root.headers["location"] == "/playground"
+
+    page = await client.get("/playground")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert page.headers["cache-control"] == "no-cache"
+    assert "/static/app.js" in page.text and "/static/app.css" in page.text
+
+    script = await client.get("/static/app.js")
+    assert script.status_code == 200 and script.headers["cache-control"] == "no-cache"
+    assert "/v1/chat/completions" in script.text and "/v1/models" in script.text
+    # Relative URLs only: an absolute origin would break the page behind a proxy.
+    assert "http://localhost" not in script.text and "http://127.0.0.1" not in script.text
+    assert (await client.get("/static/app.css")).status_code == 200
+
+    paths = (await client.get("/openapi.json")).json()["paths"]
+    assert "/" not in paths and "/playground" not in paths
+
+
+async def test_models_report_their_kind(gw_client):
+    client, _ = gw_client
+    data = (await client.get("/v1/models", headers=AUTH)).json()["data"]
+    kinds = {m["id"]: m["kind"] for m in data}
+    assert kinds["mock"] == "chat" and kinds["embed"] == "embedding"
+

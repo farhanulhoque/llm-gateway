@@ -106,3 +106,19 @@ async def test_provider_status_and_fault_control(gw_client):
     await client.post("/admin/providers/flaky/breaker/reset", headers=ADMIN)
     providers = {p["name"]: p for p in (await client.get("/admin/providers", headers=ADMIN)).json()["data"]}
     assert providers["flaky"]["circuit"] == "closed"
+
+
+async def test_admin_routes_show_failover_order(gw_client):
+    client, _ = gw_client
+    assert (await client.get("/admin/routes")).status_code == 401
+    routes = {r["name"]: r for r in (await client.get("/admin/routes", headers=ADMIN)).json()["data"]}
+
+    ha = routes["ha"]
+    assert ha["kind"] == "chat" and ha["available"] is True
+    assert [(t["provider"], t["model"]) for t in ha["targets"]] == [("flaky", "m1"), ("backup", "m1")]
+    assert all(t["enabled"] and t["circuit"] == "closed" for t in ha["targets"])
+
+    # "cheapest" lists targets in the order a request would actually try them.
+    assert [t["provider"] for t in routes["cheap"]["targets"]] == ["mock", "backup", "flaky"]
+    assert routes["cheap"]["targets"][0]["price_per_million"] == {"input": 1000.0, "output": 1000.0}
+    assert routes["embed"]["kind"] == "embedding"

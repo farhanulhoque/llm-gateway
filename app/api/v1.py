@@ -39,10 +39,15 @@ async def list_models(
     auth: AuthContext = Depends(require_auth), gw: Gateway = Depends(get_gateway)
 ) -> dict[str, object]:
     created = int(time.time())
+    # "kind" is a gateway extension (OpenAI SDKs ignore unknown fields): it tells
+    # a client which endpoint a name serves, chat or embeddings.
     return {
         "object": "list",
         "data": [
-            {"id": name, "object": "model", "created": created, "owned_by": "llm-gateway"}
+            {
+                "id": name, "object": "model", "created": created, "owned_by": "llm-gateway",
+                "kind": gw.config.models[name].kind,
+            }
             for name in gw.router.available_routes()
         ],
     }
